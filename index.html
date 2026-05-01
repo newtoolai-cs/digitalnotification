@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Notification Pop-Up · 6 Designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;700;800&family=Onest:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(180deg, #1a1a1a, #0a0a0a);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 16px 50px;
+  }
+  .top-title {
+    text-align: center; font-family: 'Fraunces', serif; font-weight: 900;
+    font-size: 28px; color: #fff; margin: 0 0 4px; letter-spacing: -0.02em;
+  }
+  .top-sub {
+    text-align: center; color: #888; font-size: 11px; margin-bottom: 24px;
+    letter-spacing: 0.18em; text-transform: uppercase; font-family: 'DM Mono', monospace;
+  }
+
+  .phone {
+    width: 360px; height: 760px;
+    border-radius: 48px; overflow: hidden; position: relative;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6), 0 0 0 10px #0a0a0a, 0 0 0 11px #2a2a2a;
+    background: #2a2a2a;
+  }
+  .phone-notch {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 28px; background: #000; border-radius: 20px; z-index: 1000;
+  }
+  .status-bar {
+    position: absolute; top: 18px; left: 28px; right: 28px;
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+    color: #fff; z-index: 999; pointer-events: none; mix-blend-mode: difference;
+  }
+
+  .pages { position: absolute; inset: 0; }
+  .page {
+    position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .page.active { opacity: 1; pointer-events: auto; }
+  .backdrop { position: absolute; inset: 0; overflow: hidden; }
+  .backdrop-dim {
+    position: absolute; inset: 0; background: rgba(15, 15, 25, 0.30);
+    pointer-events: none; z-index: 5;
+  }
+
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 22px 28px 90px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    box-shadow: 0 -25px 60px rgba(0,0,0,0.3);
+    z-index: 10;
+    transform: translateY(100%);
+    animation: sheetUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes sheetUp { to { transform: translateY(0); } }
+  .grabber {
+    width: 44px; height: 5px; border-radius: 999px;
+    margin: 0 auto 22px;
+  }
+  .headline { margin: 0 0 12px; line-height: 1.15; }
+  .body-text { margin: 0 0 24px; line-height: 1.5; }
+  .cta {
+    width: 100%; padding: 18px;
+    text-align: center; font-weight: 700;
+    cursor: pointer; user-select: none; border: none;
+  }
+
+  .navbar {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; height: 56px;
+    background: rgba(20, 20, 20, 0.85);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px;
+    z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .nav-arrow {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 18px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-arrow:hover { background: rgba(255,255,255,0.15); }
+  .nav-arrow:active { transform: scale(0.92); }
+  .nav-dots { display: flex; gap: 8px; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.25); cursor: pointer; transition: all 0.25s;
+  }
+  .dot.active { background: #fff; width: 22px; border-radius: 4px; }
+
+  .design-meta { margin-top: 22px; text-align: center; min-height: 60px; }
+  .design-label {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: #888; margin-bottom: 4px;
+  }
+  .design-name { font-family: 'Fraunces', serif; font-size: 22px; color: #fff; font-weight: 600; }
+  .hint {
+    margin-top: 20px; font-family: 'DM Mono', monospace; font-size: 10px;
+    color: #555; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .hint kbd {
+    background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 4px;
+    padding: 2px 6px; color: #aaa; font-family: inherit;
+  }
+
+  /* ============================================================
+     1 — RING PROGRESS (Apple Fitness style)
+     Big animated ring around check, achievement vibe
+  ============================================================ */
+  .d1-back {
+    background:
+      radial-gradient(circle at 20% 30%, rgba(34, 197, 94, 0.35), transparent 50%),
+      radial-gradient(circle at 75% 60%, rgba(132, 204, 22, 0.3), transparent 50%),
+      linear-gradient(180deg, #052e16 0%, #14532d 100%);
+  }
+  .d1-back::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 50% 50%, transparent 100px, rgba(0,0,0,0.4));
+  }
+  .sheet.d1 {
+    background: #ffffff;
+    color: #052e16;
+    border-top-left-radius: 36px;
+    border-top-right-radius: 36px;
+  }
+  .d1 .grabber { background: rgba(0,0,0,0.15); }
+  .d1-ring {
+    width: 130px; height: 130px;
+    margin: 4px 0 22px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .d1-ring svg.ring-progress {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+  .d1-ring svg.ring-progress circle.bg {
+    fill: none;
+    stroke: #dcfce7;
+    stroke-width: 11;
+  }
+  .d1-ring svg.ring-progress circle.fg {
+    fill: none;
+    stroke: url(#d1grad);
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-dasharray: 377;
+    stroke-dashoffset: 0;
+    animation: ringFill 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  }
+  @keyframes ringFill {
+    from { stroke-dashoffset: 377; }
+    to { stroke-dashoffset: 0; }
+  }
+  .d1-check {
+    width: 78px; height: 78px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.4), inset 0 -2px 6px rgba(0,0,0,0.15);
+  }
+  .d1-check svg { width: 38px; height: 38px; stroke: #fff; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .d1-percent {
+    position: absolute;
+    top: -6px; right: -10px;
+    background: #052e16;
+    color: #bbf7d0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 100px;
+    letter-spacing: 0.05em;
+  }
+  .d1 .headline {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800; font-size: 24px;
+    letter-spacing: -0.03em;
+    color: #052e16;
+  }
+  .d1 .body-text {
+    font-family: 'Onest', sans-serif;
+    font-size: 14px; color: #16a34a;
+    font-weight: 500;
+  }
+  .d1 .cta {
+    background: #052e16;
+    color: #bbf7d0;
+    border-radius: 100px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: transform 0.15s;
+  }
+  .d1 .cta:active { transform: scale(0.98); }
+
+  /* ============================================================
+     2 — DUOLINGO / GAMIFIED
+     Bouncy, character-led, 3D button with hard shadow
+  ============================================================ */
+  .d2-back {
+    background:
+      radial-gradient(circle at 50% 25%, #67e8f9 0%, #06b6d4 60%, #0e7490 100%);
+  }
+  .d2-back::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80px 40px at 25% 70%, rgba(255,255,255,0.25), transparent),
+      radial-gradient(ellipse 60px 30px at 75% 60%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(ellipse 100px 50px at 50% 85%, rgba(255,255,255,0.15), transparent);
+  }
+  .sheet.d2 {
+    background: #ffffff;
+    color: #164e63;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+  }
+  .d2 .grabber { background: rgba(0,0,0,0.15); }
+  .d2-burst {
+    width: 130px; height: 130px;
+    margin: 8px 0 14px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    animation: bounce 1.6s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .d2-burst::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      conic-gradient(from 0deg, #fbbf24 0deg 30deg, transparent 30deg 60deg,
+        #fbbf24 60deg 90deg, transparent 90deg 120deg,
+        #fbbf24 120deg 150deg, transparent 150deg 180deg,
+        #fbbf24 180deg 210deg, transparent 210deg 240deg,
+        #fbbf24 240deg 270deg, transparent 270deg 300deg,
+        #fbbf24 300deg 330deg, transparent 330deg 360deg);
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(circle, transparent 36px, #000 38px, #000 60px, transparent 62px);
+    mask: radial-gradient(circle, transparent 36px, #000 38px, #000 60px, transparent 62px);
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .d2-circle {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #22d3ee, #0891b2);
+    display: flex; align-items: center; justify-content: center;
+    border: 5px solid #fff;
+    box-shadow: 0 6px 0 #0e7490, 0 12px 28px rgba(8, 145, 178, 0.5);
+    z-index: 2;
+  }
+  .d2-circle svg { width: 42px; height: 42px; stroke: #fff; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .d2 .headline {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800; font-size: 26px;
+    letter-spacing: -0.03em;
+    color: #164e63;
+  }
+  .d2 .body-text {
+    font-family: 'Onest', sans-serif;
+    font-size: 14px; color: #0e7490;
+    font-weight: 500;
+  }
+  .d2 .cta {
+    background: #06b6d4;
+    color: #fff;
+    border-radius: 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px; font-weight: 800;
+    letter-spacing: 0.06em;
+    box-shadow: 0 6px 0 #0e7490, 0 10px 22px rgba(8, 145, 178, 0.4);
+    transition: all 0.15s;
+  }
+  .d2 .cta:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #0e7490, 0 4px 10px rgba(8, 145, 178, 0.4);
+  }
+
+  /* ============================================================
+     3 — LIQUID / 3D GRADIENT (modern fintech)
+     Sheet with rich gradient mesh, large soft icon
+  ============================================================ */
+  .d3-back {
+    background: #1e1b4b;
+  }
+  .d3-back::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 30%, #f472b6 0%, transparent 40%),
+      radial-gradient(circle at 70% 50%, #818cf8 0%, transparent 45%),
+      radial-gradient(circle at 50% 80%, #fb923c 0%, transparent 40%);
+    filter: blur(40px);
+  }
+  .sheet.d3 {
+    background:
+      radial-gradient(circle at 30% 0%, rgba(244, 114, 182, 0.15), transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(129, 140, 248, 0.15), transparent 50%),
+      #ffffff;
+    color: #1e1b4b;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+  }
+  .d3 .grabber { background: rgba(30, 27, 75, 0.2); }
+  .d3-orb {
+    width: 110px; height: 110px;
+    margin: 6px 0 22px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, #fda4af 0%, #f472b6 30%, #c084fc 60%, #818cf8 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    box-shadow:
+      inset -6px -10px 20px rgba(67, 56, 202, 0.5),
+      inset 6px 6px 16px rgba(255, 255, 255, 0.5),
+      0 18px 40px rgba(129, 140, 248, 0.4);
+  }
+  .d3-orb::before {
+    content: '';
+    position: absolute;
+    top: 12px; left: 22px;
+    width: 36px; height: 22px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    filter: blur(4px);
+  }
+  .d3-orb svg {
+    width: 50px; height: 50px;
+    stroke: #fff; stroke-width: 4.5;
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 2px 4px rgba(67, 56, 202, 0.6));
+    z-index: 2;
+  }
+  .d3 .headline {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 26px;
+    letter-spacing: -0.035em;
+    background: linear-gradient(135deg, #c084fc, #818cf8, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .d3 .body-text {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px; color: #4c1d95;
+    font-weight: 500;
+  }
+  .d3 .cta {
+    background: linear-gradient(135deg, #c084fc, #818cf8);
+    color: #fff;
+    border-radius: 16px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.06em;
+    box-shadow: 0 12px 30px rgba(129, 140, 248, 0.5);
+    transition: transform 0.15s;
+  }
+  .d3 .cta:active { transform: scale(0.98); }
+
+  /* ============================================================
+     4 — TIKTOK / SOCIAL MODERN
+     Bold neon accents on dark page, white sheet, social-app feel
+  ============================================================ */
+  .d4-back {
+    background: #0a0a0a;
+  }
+  .d4-back::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 30%, #ff0050 0%, transparent 40%),
+      radial-gradient(ellipse at 80% 60%, #00f2ea 0%, transparent 40%);
+    filter: blur(20px);
+  }
+  .d4-back::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 60px, rgba(255,255,255,0.03) 60px 61px);
+  }
+  .sheet.d4 {
+    background: #fafafa;
+    color: #0a0a0a;
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+  }
+  .d4 .grabber { background: rgba(0,0,0,0.15); }
+  .d4-glyph {
+    width: 100px; height: 100px;
+    margin: 6px 0 22px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .d4-glyph::before, .d4-glyph::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+  }
+  .d4-glyph::before {
+    background: #ff0050;
+    transform: translate(-3px, -3px);
+  }
+  .d4-glyph::after {
+    background: #00f2ea;
+    transform: translate(3px, 3px);
+  }
+  .d4-glyph-inner {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%;
+    background: #0a0a0a;
+    border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .d4-glyph-inner svg {
+    width: 50px; height: 50px;
+    stroke: #fff; stroke-width: 4.5;
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .d4-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    background: #0a0a0a;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .d4-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #00f2ea;
+    box-shadow: 0 0 8px #00f2ea;
+  }
+  .d4 .headline {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800; font-size: 26px;
+    letter-spacing: -0.035em;
+    color: #0a0a0a;
+  }
+  .d4 .body-text {
+    font-family: 'Onest', sans-serif;
+    font-size: 14px; color: #525252;
+    font-weight: 500;
+  }
+  .d4 .cta {
+    background: #0a0a0a;
+    color: #fff;
+    border-radius: 14px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.04em;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s;
+  }
+  .d4 .cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, #ff0050, #00f2ea, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .d4 .cta:hover::before { opacity: 0.3; }
+  .d4 .cta:active { transform: scale(0.98); }
+
+  /* ============================================================
+     5 — AURORA / SOFT GLASS (modern wallet apps)
+     Aurora gradient page, glass sheet on top
+  ============================================================ */
+  .d5-back {
+    background: #0c1929;
+  }
+  .d5-back::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      conic-gradient(from 180deg at 50% 30%,
+        #38bdf8, #818cf8, #c084fc, #f472b6, #fb923c, #38bdf8);
+    filter: blur(60px);
+    opacity: 0.7;
+  }
+  .d5-back::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(12, 25, 41, 0.5) 70%, #0c1929 100%);
+  }
+  .sheet.d5 {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(40px) saturate(1.4);
+    -webkit-backdrop-filter: blur(40px) saturate(1.4);
+    color: #fff;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .d5 .grabber { background: rgba(255,255,255,0.4); }
+  .d5-glass-icon {
+    width: 100px; height: 100px;
+    margin: 6px 0 22px;
+    border-radius: 28px;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.05));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,0.5),
+      0 14px 36px rgba(0, 0, 0, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .d5-glass-icon::before {
+    content: '';
+    position: absolute;
+    top: -30%; left: -30%;
+    width: 80%; height: 60%;
+    background: radial-gradient(ellipse, rgba(255,255,255,0.5), transparent 70%);
+    transform: rotate(-25deg);
+  }
+  .d5-glass-icon svg {
+    width: 50px; height: 50px;
+    stroke: #fff;
+    stroke-width: 4;
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+    z-index: 2;
+  }
+  .d5 .headline {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700; font-size: 24px;
+    letter-spacing: -0.025em;
+    color: #fff;
+  }
+  .d5 .body-text {
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.75);
+    font-weight: 400;
+  }
+  .d5 .cta {
+    background: rgba(255, 255, 255, 0.95);
+    color: #0c1929;
+    border-radius: 16px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s;
+  }
+  .d5 .cta:active { transform: scale(0.98); }
+
+  /* ============================================================
+     6 — TROPICAL / Y2K REVIVAL
+     Lime green + hot pink, chunky type, bold modern
+  ============================================================ */
+  .d6-back {
+    background: #ec4899;
+  }
+  .d6-back::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 25%, #84cc16 0%, transparent 35%),
+      radial-gradient(circle at 80% 65%, #fbbf24 0%, transparent 35%),
+      radial-gradient(circle at 50% 50%, #ec4899 0%, #be185d 100%);
+  }
+  .d6-back::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 2px, transparent 3px);
+    background-size: 60px 60px;
+    opacity: 0.4;
+  }
+  .sheet.d6 {
+    background: #f7fee7;
+    color: #1a2e05;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+    border-top: 4px solid #1a2e05;
+  }
+  .d6 .grabber { background: #1a2e05; height: 6px; }
+  .d6-icon {
+    width: 100px; height: 100px;
+    margin: 4px 0 22px;
+    border-radius: 50%;
+    background: #84cc16;
+    display: flex; align-items: center; justify-content: center;
+    border: 4px solid #1a2e05;
+    box-shadow: 0 8px 0 #1a2e05;
+    position: relative;
+    transform: rotate(-4deg);
+  }
+  .d6-icon::before {
+    content: '★';
+    position: absolute;
+    top: -12px; right: -8px;
+    width: 30px; height: 30px;
+    background: #fbbf24;
+    border: 3px solid #1a2e05;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #1a2e05;
+    font-size: 14px;
+    transform: rotate(15deg);
+  }
+  .d6-icon svg {
+    width: 50px; height: 50px;
+    stroke: #1a2e05; stroke-width: 5;
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .d6 .headline {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800; font-size: 28px;
+    letter-spacing: -0.04em;
+    color: #1a2e05;
+  }
+  .d6 .body-text {
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    color: #365314;
+    font-weight: 500;
+  }
+  .d6 .cta {
+    background: #1a2e05;
+    color: #84cc16;
+    border-radius: 100px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 16px; font-weight: 800;
+    letter-spacing: 0.08em;
+    border: 3px solid #1a2e05;
+    box-shadow: 0 6px 0 #84cc16, 0 12px 24px rgba(26, 46, 5, 0.3);
+    transition: all 0.15s;
+  }
+  .d6 .cta:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #84cc16, 0 4px 10px rgba(26, 46, 5, 0.3);
+  }
+
+  @media (max-width: 420px) {
+    .phone { transform: scale(0.92); transform-origin: top center; }
+    body { padding: 20px 8px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="top-title">Six Pop-Up Designs</h1>
+<p class="top-sub">Tap arrows or dots to switch</p>
+
+<div class="phone">
+  <div class="phone-notch"></div>
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>●●●●● 5G</span>
+  </div>
+
+  <!-- shared SVG defs for gradients -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="d1grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#86efac"/>
+        <stop offset="100%" stop-color="#16a34a"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="pages">
+
+    <!-- 1. RING PROGRESS -->
+    <div class="page active">
+      <div class="backdrop d1-back"></div>
+      <div class="backdrop-dim"></div>
+      <div class="sheet d1">
+        <div class="grabber"></div>
+        <div class="d1-ring">
+          <svg class="ring-progress" viewBox="0 0 130 130">
+            <circle class="bg" cx="65" cy="65" r="60"/>
+            <circle class="fg" cx="65" cy="65" r="60"/>
+          </svg>
+          <div class="d1-check">
+            <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+          </div>
+          <div class="d1-percent">100%</div>
+        </div>
+        <h1 class="headline">¡HAS SIDO SELECCIONADO!</h1>
+        <p class="body-text">Has pasado mucho tiempo en la plataforma y ahora puedes recibir recompensas por cada video que veas.</p>
+        <div class="cta">LEARN MORE</div>
+      </div>
+    </div>
+
+    <!-- 2. GAMIFIED -->
+    <div class="page">
+      <div class="backdrop d2-back"></div>
+      <div class="backdrop-dim"></div>
+      <div class="sheet d2">
+        <div class="grabber"></div>
+        <div class="d2-burst">
+          <div class="d2-circle">
+            <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+          </div>
+        </div>
+        <h1 class="headline">¡HAS SIDO SELECCIONADO!</h1>
+        <p class="body-text">Has pasado mucho tiempo en la plataforma y ahora puedes recibir recompensas por cada video que veas.</p>
+        <div class="cta">LEARN MORE</div>
+      </div>
+    </div>
+
+    <!-- 3. LIQUID ORB -->
+    <div class="page">
+      <div class="backdrop d3-back"></div>
+      <div class="backdrop-dim"></div>
+      <div class="sheet d3">
+        <div class="grabber"></div>
+        <div class="d3-orb">
+          <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+        </div>
+        <h1 class="headline">¡HAS SIDO SELECCIONADO!</h1>
+        <p class="body-text">Has pasado mucho tiempo en la plataforma y ahora puedes recibir recompensas por cada video que veas.</p>
+        <div class="cta">LEARN MORE</div>
+      </div>
+    </div>
+
+    <!-- 4. SOCIAL MODERN -->
+    <div class="page">
+      <div class="backdrop d4-back"></div>
+      <div class="backdrop-dim"></div>
+      <div class="sheet d4">
+        <div class="grabber"></div>
+        <div class="d4-glyph">
+          <div class="d4-glyph-inner">
+            <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+          </div>
+        </div>
+        <div class="d4-tag">EN VIVO</div>
+        <h1 class="headline">¡HAS SIDO SELECCIONADO!</h1>
+        <p class="body-text">Has pasado mucho tiempo en la plataforma y ahora puedes recibir recompensas por cada video que veas.</p>
+        <div class="cta">LEARN MORE</div>
+      </div>
+    </div>
+
+    <!-- 5. AURORA GLASS -->
+    <div class="page">
+      <div class="backdrop d5-back"></div>
+      <div class="backdrop-dim"></div>
+      <div class="sheet d5">
+        <div class="grabber"></div>
+        <div class="d5-glass-icon">
+          <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+        </div>
+        <h1 class="headline">¡HAS SIDO SELECCIONADO!</h1>
+        <p class="body-text">Has pasado mucho tiempo en la plataforma y ahora puedes recibir recompensas por cada video que veas.</p>
+        <div class="cta">LEARN MORE</div>
+      </div>
+    </div>
+
+    <!-- 6. TROPICAL Y2K -->
+    <div class="page">
+      <div class="backdrop d6-back"></div>
+      <div class="backdrop-dim"></div>
+      <div class="sheet d6">
+        <div class="grabber"></div>
+        <div class="d6-icon">
+          <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+        </div>
+        <h1 class="headline">¡HAS SIDO SELECCIONADO!</h1>
+        <p class="body-text">Has pasado mucho tiempo en la plataforma y ahora puedes recibir recompensas por cada video que veas.</p>
+        <div class="cta">LEARN MORE</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="navbar">
+    <div class="nav-arrow" id="prev">‹</div>
+    <div class="nav-dots" id="dots">
+      <div class="dot active" data-i="0"></div>
+      <div class="dot" data-i="1"></div>
+      <div class="dot" data-i="2"></div>
+      <div class="dot" data-i="3"></div>
+      <div class="dot" data-i="4"></div>
+      <div class="dot" data-i="5"></div>
+    </div>
+    <div class="nav-arrow" id="next">›</div>
+  </div>
+</div>
+
+<div class="design-meta">
+  <div class="design-label" id="metaLabel">01 / 06 — RING PROGRESS</div>
+  <div class="design-name" id="metaName">Achievement</div>
+</div>
+
+<div class="hint">Use <kbd>←</kbd> <kbd>→</kbd> arrows or swipe</div>
+
+<script>
+  const pages = document.querySelectorAll('.page');
+  const dots = document.querySelectorAll('.dot');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const metaLabel = document.getElementById('metaLabel');
+  const metaName = document.getElementById('metaName');
+
+  const meta = [
+    { label: '01 / 06 — RING PROGRESS',  name: 'Achievement' },
+    { label: '02 / 06 — GAMIFIED',       name: 'Splash' },
+    { label: '03 / 06 — LIQUID ORB',     name: 'Bubblegum' },
+    { label: '04 / 06 — SOCIAL MODERN',  name: 'Live Channel' },
+    { label: '05 / 06 — AURORA GLASS',   name: 'Northern Lights' },
+    { label: '06 / 06 — TROPICAL Y2K',   name: 'Lime Punch' },
+  ];
+
+  let current = 0;
+
+  function showPage(i) {
+    if (i < 0) i = pages.length - 1;
+    if (i >= pages.length) i = 0;
+    current = i;
+    pages.forEach((p, idx) => {
+      p.classList.toggle('active', idx === i);
+      if (idx === i) {
+        const sheet = p.querySelector('.sheet');
+        if (sheet) {
+          sheet.style.animation = 'none';
+          void sheet.offsetWidth;
+          sheet.style.animation = '';
+        }
+      }
+    });
+    dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
+    metaLabel.textContent = meta[i].label;
+    metaName.textContent = meta[i].name;
+  }
+
+  prevBtn.addEventListener('click', () => showPage(current - 1));
+  nextBtn.addEventListener('click', () => showPage(current + 1));
+  dots.forEach(d => d.addEventListener('click', () => showPage(parseInt(d.dataset.i))));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft')  showPage(current - 1);
+    if (e.key === 'ArrowRight') showPage(current + 1);
+  });
+
+  let touchStartX = null;
+  const phoneEl = document.querySelector('.phone');
+  phoneEl.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  phoneEl.addEventListener('touchend', (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) showPage(current + 1);
+      else showPage(current - 1);
+    }
+    touchStartX = null;
+  });
+</script>
+
+</body>
+</html>
